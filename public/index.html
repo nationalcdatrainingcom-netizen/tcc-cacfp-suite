@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+\<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1584,11 +1584,29 @@ async function renderMeals(){
     }
     amHtml+=`</tbody></table>`;
     amHtml+=`<p style="font-size:.75rem;color:var(--muted);margin-top:8px">Adult meals are recorded daily by each staff member in the Staff Time Entry app. This count is required for Section 401 of the monitoring review.</p>`;
+    amHtml+=`<button class="btn btn-sm" style="margin-top:8px" onclick="generateAdultMealReport('${m}')">📄 Generate Adult Meal Log Report</button>`;
     amEl.innerHTML=amHtml;
   }catch(e){
     const amEl=document.getElementById('adultMealsSection');
-    if(amEl)amEl.innerHTML=`<p style="color:var(--muted);font-size:.85rem">Could not load adult meal data.</p>`;
+    if(amEl)amEl.innerHTML=`<p style="color:var(--muted);font-size:.85rem">Could not load adult meal data.</p><button class="btn btn-sm" onclick="generateAdultMealReport('${m}')">📄 Generate Adult Meal Log Report</button>`;
   }
+}
+
+async function generateAdultMealReport(mk, center){
+  try{
+    showToast('Generating adult meal log report...','');
+    const res=await fetch('/api/generate-adult-meal-report',{method:'POST',headers:{'Content-Type':'application/json','X-Access-PIN':PIN},
+      body:JSON.stringify({fiscal_year_id:activeFY.id,month_key:mk,center:center||undefined,store_in_docs:true})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error||'Generate failed');}
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;
+    const cd=res.headers.get('content-disposition')||'';
+    const fnMatch=cd.match(/filename="(.+)"/);
+    a.download=fnMatch?fnMatch[1]:`Adult_Meal_Log_${mk}.docx`;
+    a.click();URL.revokeObjectURL(url);
+    showToast('✅ Adult meal log report generated and saved to Documents!','ok');
+    documents=await api(`/api/documents?fiscal_year_id=${activeFY.id}`);
+  }catch(e){showToast('Error: '+e.message,'err');}
 }
 
 async function parseMealCSV(mk,center,input,skipUpload){
