@@ -1172,6 +1172,7 @@ app.get('/api/merged-time/:staffId', authCheck, async (req, res) => {
       if (!days[c.day_of_month]) days[c.day_of_month] = { day: c.day_of_month, start_time: '', end_time: '', total_worked: 0, total_absent: 0 };
       days[c.day_of_month].food_service_hours = parseFloat(c.food_service_hours) || 0;
       days[c.day_of_month].admin_hours = parseFloat(c.admin_hours) || 0;
+      days[c.day_of_month].adult_meal = !!c.adult_meal;
     }
 
     for (const d of Object.values(days)) {
@@ -1294,16 +1295,17 @@ app.post('/api/generate-ta-form', authCheck, async (req, res) => {
 
     const hdrRow = new TableRow({ children: [
       cell('Date', { bold: true, bg: navy, color: 'FFFFFF', w: 6 }),
-      cell('Starting\nTime', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
-      cell('Ending\nTime', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
-      cell('Total Hrs\nWorked', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
-      cell('Total Hrs\nAbsent', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
-      cell('Non-CACFP\nHours', { bold: true, bg: navy, color: 'FFFFFF', w: 14 }),
-      cell('CACFP Hrs\n(Food Svc)', { bold: true, bg: navy, color: 'FFFFFF', w: 14 }),
-      cell('CACFP Hrs\n(Admin)', { bold: true, bg: navy, color: 'FFFFFF', w: 14 }),
+      cell('Starting\nTime', { bold: true, bg: navy, color: 'FFFFFF', w: 11 }),
+      cell('Ending\nTime', { bold: true, bg: navy, color: 'FFFFFF', w: 11 }),
+      cell('Total Hrs\nWorked', { bold: true, bg: navy, color: 'FFFFFF', w: 11 }),
+      cell('Total Hrs\nAbsent', { bold: true, bg: navy, color: 'FFFFFF', w: 11 }),
+      cell('Non-CACFP\nHours', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
+      cell('CACFP Hrs\n(Food Svc)', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
+      cell('CACFP Hrs\n(Admin)', { bold: true, bg: navy, color: 'FFFFFF', w: 12 }),
+      cell('Adult\nMeal', { bold: true, bg: navy, color: 'FFFFFF', w: 8 }),
     ]});
 
-    let totWorked = 0, totAbsent = 0, totNonCACFP = 0, totFS = 0, totAdm = 0;
+    let totWorked = 0, totAbsent = 0, totNonCACFP = 0, totFS = 0, totAdm = 0, totAdultMeals = 0;
     const dayRows = [];
     for (let d = 1; d <= numDays; d++) {
       const pg = pgMap[d]; const ce = ceMap[d];
@@ -1311,8 +1313,10 @@ app.post('/api/generate-ta-form', authCheck, async (req, res) => {
       const absent = parseFloat(pg?.total_absent) || 0;
       const fsH = parseFloat(ce?.food_service_hours) || 0;
       const admH = parseFloat(ce?.admin_hours) || 0;
+      const hasAdultMeal = !!ce?.adult_meal;
       const nonCACFP = Math.max(0, worked - fsH - admH);
       totWorked += worked; totAbsent += absent; totNonCACFP += nonCACFP; totFS += fsH; totAdm += admH;
+      if (hasAdultMeal) totAdultMeals++;
       const bg = (pg || ce) ? undefined : 'F8F8F8';
       dayRows.push(new TableRow({ children: [
         cell(String(d), { bold: true, bg }),
@@ -1323,6 +1327,7 @@ app.post('/api/generate-ta-form', authCheck, async (req, res) => {
         cell(fmt(nonCACFP), { bg }),
         cell(fmt(fsH), { bg: fsH > 0 ? 'E6F1FB' : bg }),
         cell(fmt(admH), { bg: admH > 0 ? 'E6F1FB' : bg }),
+        cell(hasAdultMeal ? '✓' : '', { bold: true, color: '2E7D32', bg }),
       ]}));
     }
 
@@ -1334,6 +1339,7 @@ app.post('/api/generate-ta-form', authCheck, async (req, res) => {
       cell(totNonCACFP.toFixed(2), { bold: true, bg: 'E0E0E0' }),
       cell(totFS.toFixed(2), { bold: true, bg: 'E0E0E0' }),
       cell(totAdm.toFixed(2), { bold: true, bg: 'E0E0E0' }),
+      cell(String(totAdultMeals), { bold: true, bg: 'E0E0E0' }),
     ]});
 
     const rate = parseFloat(staff.hourly_rate) || 0;
@@ -1361,6 +1367,9 @@ app.post('/api/generate-ta-form', authCheck, async (req, res) => {
           new Paragraph({ spacing: { after: 80 }, children: [
             new TextRun({ text: `Total CACFP Food Service Labor Time: ${totFS.toFixed(2)} hrs × Hourly Rate $${rate.toFixed(2)} = Food Service Costs $${(totFS * rate).toFixed(2)}`, size: 18, font: 'Calibri' })
           ]}),
+          new Paragraph({ spacing: { after: 80 }, children: [
+            new TextRun({ text: `Total Adult Meals This Month: ${totAdultMeals}`, size: 18, font: 'Calibri' })
+          ]}),
           new Paragraph({ spacing: { before: 200, after: 60 }, children: [
             new TextRun({ text: 'Employee Signature: ', bold: true, size: 18, font: 'Calibri' }),
             new TextRun({ text: sig.employee_signature || '________________', italics: !!sig.employee_signature, size: 18, font: 'Calibri', underline: {} }),
@@ -1387,7 +1396,7 @@ app.post('/api/generate-ta-form', authCheck, async (req, res) => {
       await pool.query(
         `INSERT INTO documents (fiscal_year_id, month_key, doc_type, filename, mime_type, file_data, staff_id, metadata)
          VALUES ($1,$2,'ta_form',$3,'application/vnd.openxmlformats-officedocument.wordprocessingml.document',$4,$5,$6)`,
-        [fiscal_year_id, month_key, filename, buffer, staff_id, JSON.stringify({ generated: true, totFS, totAdm })]
+        [fiscal_year_id, month_key, filename, buffer, staff_id, JSON.stringify({ generated: true, totFS, totAdm, totAdultMeals })]
       );
     }
 
