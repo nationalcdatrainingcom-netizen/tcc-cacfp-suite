@@ -3778,17 +3778,130 @@ app.get('/api/monitoring/:id/prefill', authCheck, async (req, res) => {
 // ── ADULT MEAL ENTRIES ────────────────────────────────────
 app.get('/api/adult-meals', authCheck, async (req, res) => {
   try {
-    const { fiscal_year_id, month_key } = req.query;
-    let q = `SELECT d.*, s.name FROM daily_cacfp_entries d
+    const { fiscal_year_id, month_key, center } = req.query;
+    let q = `SELECT d.*, s.name, s.center FROM daily_cacfp_entries d
              LEFT JOIN staff s ON s.id = d.staff_id
              WHERE d.adult_meal = true`;
     const p = [];
     if (fiscal_year_id) { p.push(fiscal_year_id); q += ` AND d.fiscal_year_id=$${p.length}`; }
     if (month_key) { p.push(month_key); q += ` AND d.month_key=$${p.length}`; }
+    if (center) { p.push(center); q += ` AND s.center=$${p.length}`; }
     q += ' ORDER BY d.day_of_month, s.name';
     const { rows } = await pool.query(q, p);
-    res.json(rows);
+
+    // Aggregate by day for the on-screen summary (day_of_month -> staff names that day)
+    const byDay = {};
+    for (const r of rows) {
+      const d = r.day_of_month;
+      if (!byDay[d]) byDay[d] = { day_of_month: d, adult_count: 0, staff_names: [] };
+      byDay[d].adult_count += 1;
+      if (r.name) byDay[d].staff_names.push(r.name);
+    }
+    const daily = Object.values(byDay).sort((a, b) => a.day_of_month - b.day_of_month);
+
+    res.json({ total: rows.length, daily, entries: rows });
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ── ADULT MEAL REPORT (.docx) ──────────────────────────────
+app.post('/api/generate-adult-meal-report', authCheck, async (req, res) => {
+  try {
+    const { fiscal_year_id, month_key, center, store_in_docs } = req.body;
+    const fyRes = await pool.query('SELECT * FROM fiscal_years WHERE id=$1', [fiscal_year_id]);
+    const fy = fyRes.rows[0];
+    if (!fy) return res.status(404).json({ error: 'Fiscal year not found' });
+
+    const ML = { oct:'October',nov:'November',dec:'December',jan:'January',feb:'February',
+      mar:'March',apr:'April',may:'May',jun:'June',jul:'July',aug:'August',sep:'September'};
+    const fyYear = mk => ['oct','nov','dec'].includes(mk) ? fy.start_year : fy.end_year;
+    const monthLabel = `${ML[month_key]} ${fyYear(month_key)}`;
+    const centerLabel = center ? (center === 'niles' ? 'Niles' : 'Peace Boulevard') : 'All Centers';
+
+    let q = `SELECT d.day_of_month, s.name, s.center FROM daily_cacfp_entries d
+             LEFT JOIN staff s ON s.id = d.staff_id
+             WHERE d.adult_meal = true AND d.fiscal_year_id=$1 AND d.month_key=$2`;
+    const p = [fiscal_year_id, month_key];
+    if (center) { p.push(center); q += ` AND s.center=$${p.length}`; }
+    q += ' ORDER BY d.day_of_month, s.name';
+    const { rows } = await pool.query(q, p);
+
+    const navy = '1B2A4A';
+    const thinB = { top:{style:BorderStyle.SINGLE,size:1,color:'999999'}, bottom:{style:BorderStyle.SINGLE,size:1,color:'999999'}, left:{style:BorderStyle.SINGLE,size:1,color:'999999'}, right:{style:BorderStyle.SINGLE,size:1,color:'999999'} };
+    function cell(text, opts = {}) {
+      return new TableCell({
+        width: opts.w ? { size: opts.w, type: WidthType.PERCENTAGE } : undefined,
+        borders: thinB,
+        shading: opts.bg ? { type: ShadingType.SOLID, color: opts.bg } : undefined,
+        children: [new Paragraph({
+          alignment: opts.align || AlignmentType.LEFT,
+          children: [new TextRun({ text: text || '', bold: opts.bold || false, size: opts.sz || 18, font: 'Calibri', color: opts.color || '333333' })]
+        })]
+      });
+    }
+
+    const hdrRow = new TableRow({ children: [
+      cell('Date', { bold: true, bg: navy, color: 'FFFFFF', w: 15, align: AlignmentType.CENTER }),
+      cell('Staff Member', { bold: true, bg: navy, color: 'FFFFFF', w: 45 }),
+      cell('Center', { bold: true, bg: navy, color: 'FFFFFF', w: 25 }),
+      cell('Adult Meal', { bold: true, bg: navy, color: 'FFFFFF', w: 15, align: AlignmentType.CENTER }),
+    ]});
+
+    const dataRows = rows.map((r, i) => {
+      const bg = i % 2 === 0 ? undefined : 'F5F5F5';
+      const centerL = r.center === 'niles' ? 'Niles' : (r.center === 'montessori' ? 'Montessori' : 'Peace Boulevard');
+      return new TableRow({ children: [
+        cell(String(r.day_of_month), { align: AlignmentType.CENTER, bg }),
+        cell(r.name || 'Unknown', { bg }),
+        cell(centerL, { bg }),
+        cell('✓', { align: AlignmentType.CENTER, bold: true, color: '2E7D32', bg }),
+      ]});
+    });
+
+    const totalsRow = new TableRow({ children: [
+      cell('', { bg: 'E0E0E0' }),
+      cell('Total Adult Meals', { bold: true, bg: 'E0E0E0' }),
+      cell('', { bg: 'E0E0E0' }),
+      cell(String(rows.length), { bold: true, align: AlignmentType.CENTER, bg: 'E0E0E0' }),
+    ]});
+
+    const doc = new Document({
+      sections: [{
+        properties: { page: { margin: { top: 700, bottom: 700, left: 700, right: 700 } } },
+        children: [
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [
+            new TextRun({ text: "The Children's Center, Inc.", bold: true, size: 28, font: 'Calibri', color: navy }) ]}),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [
+            new TextRun({ text: 'CACFP Daily Adult Meal Count Log', size: 22, font: 'Calibri', color: '666666' }) ]}),
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [
+            new TextRun({ text: `${monthLabel} | ${centerLabel} | Sponsor #990004457`, size: 18, font: 'Calibri', color: '999999' }) ]}),
+          rows.length
+            ? new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [hdrRow, ...dataRows, totalsRow] })
+            : new Paragraph({ spacing: { after: 100 }, children: [ new TextRun({ text: 'No adult meals were recorded for this period.', size: 20, font: 'Calibri', italics: true }) ] }),
+          new Paragraph({ spacing: { before: 300 }, children: [
+            new TextRun({ text: 'This log satisfies Monitoring Section 401: a daily count is maintained for all meals served to adults who work in the program.', size: 16, font: 'Calibri', color: '666666', italics: true })
+          ]}),
+          new Paragraph({ spacing: { before: 160 }, children: [
+            new TextRun({ text: `Report generated: ${new Date().toLocaleDateString('en-US')}`, size: 16, font: 'Calibri', color: '999999' })
+          ]}),
+        ]
+      }]
+    });
+
+    const buffer = await Packer.toBuffer(doc);
+    const filename = `Adult_Meal_Log_${center || 'AllCenters'}_${month_key}_${fy.label}.docx`;
+
+    if (store_in_docs) {
+      await pool.query(
+        `INSERT INTO documents (fiscal_year_id, month_key, doc_type, filename, mime_type, file_data, metadata)
+         VALUES ($1,$2,'adult_meal_report',$3,'application/vnd.openxmlformats-officedocument.wordprocessingml.document',$4,$5)`,
+        [fiscal_year_id, month_key, filename, buffer, JSON.stringify({ generated: true, total: rows.length, center: center || 'all' })]
+      );
+    }
+
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    res.send(buffer);
+  } catch (e) { console.error(e); res.status(500).json({ error: e.message }); }
 });
 
 // ── CORRECTIVE ACTIONS ────────────────────────────────────
