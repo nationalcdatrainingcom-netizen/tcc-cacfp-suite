@@ -1,4 +1,4 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -2156,6 +2156,13 @@ async function renderClaims(){
   // Meals per center
   const niMeals=meals.niles||{};const peMeals=meals.peace||{};
 
+  // Adult meals total for the claim (Section 401 support)
+  let totalAdultMeals=0;
+  try{
+    const am=await api(`/api/adult-meals?fiscal_year_id=${activeFY.id}&month_key=${m}`);
+    totalAdultMeals=am.total||0;
+  }catch(e){}
+
   function mealTable(d,label){
     const bA=parseInt(d.breakfast_A)||0,bB=parseInt(d.breakfast_B)||0,bC=parseInt(d.breakfast_C)||0;
     const lA=parseInt(d.lunch_A)||0,lB=parseInt(d.lunch_B)||0,lC=parseInt(d.lunch_C)||0;
@@ -2228,6 +2235,13 @@ async function renderClaims(){
           </div>
           ${mealTable(peMeals,'Meals to Claim — Peace Blvd')}
         </div>
+      </div>
+
+      <!-- ADULT MEALS -->
+      <div style="background:var(--bg);border-radius:8px;padding:16px;margin-bottom:20px">
+        <h4 style="color:var(--navy);margin-bottom:8px;font-size:.95rem">👤 Adult Meals</h4>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--navy)">${totalAdultMeals}</div>
+        <div style="font-size:.75rem;color:var(--muted)">Total Adult Meals — ${ML[m]} ${fyYear(m)}</div>
       </div>
 
       <!-- CLAIMS LISTING UPLOAD (post-submission) -->
