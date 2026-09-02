@@ -4676,7 +4676,7 @@ async function viewStaffTA(staffId){
     const dayMap={};
     days.forEach(d=>{dayMap[d.day]=d;});
 
-    let totWorked=0,totAbsent=0,totNonCACFP=0,totFS=0,totAdm=0;
+    let totWorked=0,totAbsent=0,totNonCACFP=0,totFS=0,totAdm=0,totAdultMeals=0;
 
     // Build table rows
     let rowsHtml='';
@@ -4692,7 +4692,9 @@ async function viewStaffTA(staffId){
       const fsH=dd?dd.food_service_hours:0;
       const admH=dd?dd.admin_hours:0;
       const nonCACFP=dd?dd.non_cacfp:0;
+      const hasAdultMeal=dd?.adult_meal||false;
       totWorked+=worked;totAbsent+=absent;totFS+=fsH;totAdm+=admH;totNonCACFP+=nonCACFP;
+      if(hasAdultMeal)totAdultMeals++;
 
       const bgStyle=hasData?'':'background:#fafaf8;color:#bbb';
       const fmtV=v=>v>0?v.toFixed(2):'';
@@ -4708,6 +4710,7 @@ async function viewStaffTA(staffId){
         <td style="padding:4px;border:1px solid #ddd;text-align:center">${fmtV(nonCACFP)}</td>
         <td style="padding:4px;border:1px solid #ddd;text-align:center;${fsBg}">${fmtV(fsH)}</td>
         <td style="padding:4px;border:1px solid #ddd;text-align:center">${fmtV(admH)}</td>
+        <td style="padding:4px;border:1px solid #ddd;text-align:center;color:#2E7D32;font-weight:700">${hasAdultMeal?'✓':''}</td>
       </tr>`;
     }
 
@@ -4752,6 +4755,7 @@ async function viewStaffTA(staffId){
               <th style="padding:6px 4px;text-align:center;border:1px solid #444">Non-CACFP<br>Hours</th>
               <th style="padding:6px 4px;text-align:center;border:1px solid #444;background:#1a4a7a">CACFP Hrs<br>(Food Svc)</th>
               <th style="padding:6px 4px;text-align:center;border:1px solid #444">CACFP Hrs<br>(Admin)</th>
+              <th style="padding:6px 4px;text-align:center;border:1px solid #444">Adult<br>Meal</th>
             </tr>
           </thead>
           <tbody style="font-size:.8rem">
@@ -4765,6 +4769,7 @@ async function viewStaffTA(staffId){
               <td style="padding:6px;border:1px solid #ccc;text-align:center">${totNonCACFP.toFixed(2)}</td>
               <td style="padding:6px;border:1px solid #ccc;text-align:center;background:#d4e8fb;font-weight:700">${totFS.toFixed(2)}</td>
               <td style="padding:6px;border:1px solid #ccc;text-align:center">${totAdm.toFixed(2)}</td>
+              <td style="padding:6px;border:1px solid #ccc;text-align:center">${totAdultMeals}</td>
             </tr>
           </tbody>
         </table>
@@ -4774,6 +4779,7 @@ async function viewStaffTA(staffId){
         <div style="margin-top:12px;font-size:.85rem">
           <div style="margin-bottom:4px">Total CACFP Administrative Time: <strong>${totAdm.toFixed(2)} hrs</strong> × Hourly Rate <strong>$${rate.toFixed(2)}</strong> = Administrative Costs <strong>$${(totAdm*rate).toFixed(2)}</strong></div>
           <div>Total CACFP Food Service Labor Time: <strong>${totFS.toFixed(2)} hrs</strong> × Hourly Rate <strong>$${rate.toFixed(2)}</strong> = Food Service Costs <strong>$${(totFS*rate).toFixed(2)}</strong></div>
+          <div style="margin-top:4px">Total Adult Meals This Month: <strong>${totAdultMeals}</strong></div>
         </div>
 
         <!-- SIGNATURES -->
