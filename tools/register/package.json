@@ -1,9 +1,0 @@
-{
-  "name": "tcc-billing-register",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Rebuilds The Children's Center billing registers from Playground and the DHS billing workbook. Self-contained so it never changes the deployed app's dependencies.",
-  "dependencies": {
-    "xlsx": "^0.18.5"
-  }
-}
