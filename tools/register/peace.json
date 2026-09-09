@@ -1,0 +1,20 @@
+{
+  "id": "peace",
+  "schoolId": "THE_CHILDRENS_CENTER_480",
+  "center": "The Children's Center – Montessori at Peace",
+  "centerShort": "Peace",
+  "eyebrow": "The Children's Center · Montessori at Peace",
+  "title": "Peace Center Billing Register",
+  "artifactUrl": "https://claude.ai/code/artifact/13504975-d153-4107-9ca0-aa04224c423d",
+  "favicon": "📘",
+  "priorSchoolId": "MONTESSORI_CHILDRENS_CENTER",
+  "priorName": "Montessori",
+  "dhsTabs": ["Peace Boulevard", "Montessori"],
+  "dhsBook": "2026 Childcare DHS Billing Instructions",
+  "dhsFileId": "1G81yoajO56n1pMLsfLn8oT_vs_xmjlzpBVFZxG2k01k",
+  "cutoff": "2026-08-31",
+  "attendanceFrom": "2026-03-01",
+  "excludeNames": "^(test student|strong beginnings)",
+  "gsrpRooms": ["Willow", "J– Oak", "J- Oak", "I– Spruce", "I- Spruce"],
+  "gsrpWindow": { "start": "08:30", "end": "15:30", "toleranceMinutes": 10 }
+}

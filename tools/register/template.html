@@ -1,0 +1,913 @@
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f2f5f1; --surface:#fcfcfb; --surface-2:#f7f9f6; --sunken:#eaeee8;
+  --line:#dce2da; --line-strong:#c3cdc1;
+  --ink:#16201a; --ink-2:#43524a; --ink-3:#6c7c72;
+  --accent:#2f6b4f; --accent-ink:#22553d; --accent-wash:#e2efe7;
+  --s-billed:#8a4fa8; --s-recv:#356a2e;
+  --ok:#2f6b4f; --ok-wash:#e2efe7;
+  --warn:#8a5c0f; --warn-wash:#f7edda;
+  --crit:#9c3128; --crit-wash:#f8e5e2;
+  --info:#3d5b78; --info-wash:#e6ecf3;
+  --mute-wash:#e9ede8;
+  --shadow:0 1px 2px rgba(22,32,26,.06),0 6px 18px -10px rgba(22,32,26,.18);
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0e1310; --surface:#171d19; --surface-2:#1c2420; --sunken:#131916;
+  --line:#2a332d; --line-strong:#3b473f;
+  --ink:#e7eee9; --ink-2:#aebcb4; --ink-3:#7d8d84;
+  --accent:#6fb98d; --accent-ink:#8fcfa6; --accent-wash:#1b2c22;
+  --s-billed:#a878c4; --s-recv:#5aa353;
+  --ok:#6fb98d; --ok-wash:#172a1f;
+  --warn:#d1a24e; --warn-wash:#2c2415;
+  --crit:#e08279; --crit-wash:#2e1a18;
+  --info:#8fb0cf; --info-wash:#17222d;
+  --mute-wash:#1e2622;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px -12px rgba(0,0,0,.6);
+}}
+:root[data-theme="dark"]{
+  --paper:#0e1310; --surface:#171d19; --surface-2:#1c2420; --sunken:#131916;
+  --line:#2a332d; --line-strong:#3b473f;
+  --ink:#e7eee9; --ink-2:#aebcb4; --ink-3:#7d8d84;
+  --accent:#6fb98d; --accent-ink:#8fcfa6; --accent-wash:#1b2c22;
+  --s-billed:#a878c4; --s-recv:#5aa353;
+  --ok:#6fb98d; --ok-wash:#172a1f;
+  --warn:#d1a24e; --warn-wash:#2c2415;
+  --crit:#e08279; --crit-wash:#2e1a18;
+  --info:#8fb0cf; --info-wash:#17222d;
+  --mute-wash:#1e2622;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px -12px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 72px}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;font-weight:600;text-wrap:balance;margin:0}
+
+/* masthead */
+.mast{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between;
+  padding-bottom:16px;border-bottom:2px solid var(--ink);margin-bottom:22px}
+.mast h1{font-size:31px;letter-spacing:-.015em;line-height:1.12}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:600;margin-bottom:7px}
+.mast .meta{text-align:right;font-size:12px;color:var(--ink-2);line-height:1.7}
+.mast .meta b{color:var(--ink);font-weight:600}
+.theme-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);
+  border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;cursor:pointer;margin-top:8px}
+.theme-btn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.mast-btns{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+select.theme-btn{font:inherit;font-size:12px;cursor:pointer}
+.prnote{border:1px solid var(--info);background:var(--info-wash);border-radius:var(--radius);
+  padding:13px 15px;margin:0 0 20px;font-size:13px;line-height:1.55}
+.prnote p{margin:0 0 10px}
+.prnote b{font-weight:600}
+.prnote-act{display:flex;gap:8px;flex-wrap:wrap}
+.prnote button{border:1px solid var(--info);background:var(--info);color:var(--surface);
+  font:inherit;font-size:12.5px;padding:6px 12px;border-radius:7px;cursor:pointer}
+.prnote button.ghost{background:transparent;color:var(--info)}
+.prnote kbd{font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+  border:1px solid var(--line-strong);border-radius:4px;padding:0 4px;background:var(--surface)}
+.print-cap,.fund-print{display:none}
+
+/* ledger band */
+.ledger{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.ledger-head{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;
+  padding:13px 18px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.ledger-head h2{font-size:16px}
+.ledger-head .note{font-size:11.5px;color:var(--ink-3)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.fig{padding:15px 18px;border-right:1px solid var(--line)}
+.fig:last-child{border-right:0}
+.fig .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.fig .v{font-size:23px;font-weight:500;margin-top:5px;letter-spacing:-.02em}
+.fig .s{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.fig.pos .v{color:var(--crit)} .fig.neg .v{color:var(--accent-ink)}
+
+/* chart */
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 18px 12px;margin-bottom:20px}
+.chart-top{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.chart-top h2{font-size:15px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-2);align-items:center}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+.chart-scroll{overflow-x:auto}
+svg.mchart{width:100%;min-width:640px;height:auto}
+svg{display:block}
+.gl{stroke:var(--line);stroke-width:1}
+.axis-t{fill:var(--ink-3);font-size:10.5px;font-family:"IBM Plex Mono",monospace}
+
+/* coverage */
+.cov{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px;margin-bottom:22px}
+.covc{position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:13px 14px 13px 17px;cursor:pointer;font:inherit;color:inherit;
+  transition:border-color .12s,box-shadow .12s}
+.covc::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--bar)}
+.covc:hover{border-color:var(--line-strong)}
+.covc[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash)}
+.covc .n{font-size:25px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.covc .l{font-size:12px;font-weight:600;margin-top:6px}
+.covc .d{font-size:11px;color:var(--ink-3);margin-top:3px;line-height:1.45}
+
+.alert{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;
+  background:var(--crit-wash);border:1px solid var(--crit);border-left-width:4px;border-radius:var(--radius);
+  padding:13px 16px;margin-bottom:14px}
+.alert p{margin:0;font-size:13.5px;line-height:1.5;max-width:76ch}
+.alert b{font-weight:600}
+.alert button{border:1px solid var(--crit);background:transparent;color:var(--crit);font:inherit;
+  font-size:12.5px;font-weight:600;border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.alert button:hover{background:var(--crit);color:var(--surface)}
+.alert button[aria-pressed="true"]{background:var(--crit);color:var(--surface)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:12px}
+input[type="search"],select{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:7px;padding:7px 10px}
+input[type="search"]{min-width:230px;flex:1 1 230px}
+select{cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+.count{font-size:12px;color:var(--ink-3);margin-left:auto}
+.clear{border:0;background:none;color:var(--accent-ink);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+
+/* table */
+.tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1250px}
+thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);text-align:left;
+  font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600;
+  padding:10px 12px;border-bottom:1px solid var(--line-strong);white-space:nowrap;cursor:pointer;user-select:none}
+thead th.na{cursor:default}
+thead th span.ar{color:var(--accent);margin-left:3px}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover td{background:var(--surface-2)}
+tbody tr.row.open td{background:var(--accent-wash)}
+td.r{text-align:right;white-space:nowrap}
+.kid{font-weight:600;font-size:13.5px}
+.sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.stripe{width:3px;padding:0!important;background:var(--bar)}
+.plan-main{font-size:12.5px;line-height:1.4}
+.plan-more{font-size:11px;color:var(--ink-3);margin-top:2px}
+.chip{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.02em;
+  padding:2.5px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.chip.ok{background:var(--ok-wash);color:var(--ok);border-color:var(--ok)}
+.chip.warn{background:var(--warn-wash);color:var(--warn);border-color:var(--warn)}
+.chip.crit{background:var(--crit-wash);color:var(--crit);border-color:var(--crit)}
+.chip.info{background:var(--info-wash);color:var(--info);border-color:var(--info)}
+.chip.mute{background:var(--mute-wash);color:var(--ink-3);border-color:var(--line-strong)}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:1.5px 6px;border-radius:4px;
+  background:var(--mute-wash);color:var(--ink-2);margin-left:5px}
+.bal-pos{color:var(--crit);font-weight:600}
+.bal-neg{color:var(--accent-ink)}
+.bal-zero{color:var(--ink-3)}
+.att-d{font-size:12.5px;white-space:nowrap}
+.att-g{font-size:11px;color:var(--ink-3);margin-top:2px;white-space:nowrap}
+.att-stale .att-d{color:var(--warn);font-weight:600}
+.att-none .att-d{color:var(--crit);font-weight:600}
+td.fundcell{width:186px}
+select.fund{font:inherit;font-size:12px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:6px;padding:4px 6px;width:164px;max-width:164px;cursor:pointer}
+select.fund.sugg{border-style:dashed;color:var(--ink-2);font-style:italic}
+select.fund.unset{border-color:var(--line);color:var(--ink-3)}
+select.fund.saved{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash)}
+.fund-note{font-size:10.5px;margin-top:3px;color:var(--ink-3);line-height:1.35;max-width:170px}
+.fund-note.s{color:var(--warn);font-weight:600}
+.pay-d{font-size:12.5px;white-space:nowrap}
+.pay-s{font-size:11px;color:var(--ink-3);margin-top:2px;white-space:nowrap}
+.pay-none .pay-d{color:var(--ink-3)}
+.pay-old .pay-d{color:var(--warn);font-weight:600}
+.cdc-l{font-size:12px;font-weight:600;white-space:nowrap}
+.cdc-p{font-size:10.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap}
+td.cdc-ok .cdc-l{color:var(--accent-ink)}
+td.cdc-bad .cdc-l{color:var(--crit)}
+td.cdc-na .cdc-l{color:var(--ink-3);font-weight:400}
+td.cdc-ok,td.cdc-bad,td.cdc-na{width:92px}
+.pay-src{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:.03em;padding:1px 5px;
+  border-radius:4px;background:var(--info-wash);color:var(--info);margin-left:5px;vertical-align:1px}
+.pay-src.dhs{background:var(--accent-wash);color:var(--accent-ink)}
+.savebar{font-size:11.5px;color:var(--ink-3);margin:0 0 12px;line-height:1.6}
+.savebar b{color:var(--ink-2)}
+
+/* detail */
+tr.detail td{background:var(--sunken);padding:0;border-bottom:2px solid var(--line-strong)}
+.dwrap{padding:16px 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:18px}
+.dsec h4{font-family:"IBM Plex Sans",sans-serif;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.dl dt{color:var(--ink-3)} .dl dd{margin:0;text-align:right}
+.dl dt.wide{grid-column:1/-1;margin-top:6px} .dl dd.wide{grid-column:1/-1;text-align:left;line-height:1.5}
+.mini{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+.mini td,.mini th{padding:5px 0;border-bottom:1px dotted var(--line);text-align:left;vertical-align:top}
+.mini th{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.mini td.r,.mini th.r{text-align:right}
+.mini tr:last-child td{border-bottom:0}
+.callout{grid-column:1/-1;font-size:12.5px;line-height:1.55;padding:11px 13px;border-radius:8px;
+  border:1px solid;background:var(--warn-wash);border-color:var(--warn);color:var(--ink)}
+.callout.crit{background:var(--crit-wash);border-color:var(--crit)}
+.callout.info{background:var(--info-wash);border-color:var(--info)}
+.callout b{font-weight:600}
+.empty{padding:34px;text-align:center;color:var(--ink-3);font-size:13px}
+
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-3);line-height:1.7}
+footer b{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:640px){.wrap{padding:18px 13px 56px}.mast h1{font-size:24px}.mast .meta{text-align:left}}
+
+/* ---- print / save as PDF ---- */
+@media print{
+  /* always print on the light palette, whatever the screen theme is */
+  :root, :root[data-theme="dark"], :root[data-theme="light"], :root:not([data-theme="light"]){
+    --paper:#fff; --surface:#fff; --surface-2:#f7f9f6; --sunken:#eef1ed;
+    --line:#c9d2c7; --line-strong:#a9b6a7;
+    --ink:#16201a; --ink-2:#3a473f; --ink-3:#5d6c63;
+    --accent:#2f6b4f; --accent-ink:#22553d; --accent-wash:#e2efe7;
+    --s-billed:#8a4fa8; --s-recv:#356a2e;
+    --ok:#2f6b4f; --ok-wash:#e2efe7;
+    --warn:#7a5000; --warn-wash:#f7edda;
+    --crit:#8f2b22; --crit-wash:#f8e5e2;
+    --info:#3d5b78; --info-wash:#e6ecf3;
+    --mute-wash:#eef1ed;
+    --shadow:none;
+  }
+  @page{size:letter landscape;margin:.45in .4in}
+  html,body{background:#fff}
+  body{font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+
+  /* controls and anything interactive have no meaning on paper */
+  .mast-btns,.controls,.savebar,.alert button,#empty,.ar,.prnote{display:none!important}
+  .mast{padding-bottom:10px;margin-bottom:14px}
+  .mast h1{font-size:19pt}
+
+  /* the caption carries what the screen filters were showing */
+  .print-cap{display:block!important;font-size:9pt;color:var(--ink-2);
+    margin:0 0 8px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:var(--surface-2)}
+  .print-cap b{color:var(--ink);font-weight:600}
+
+  .ledger,.chart-card,.cov,.alert{break-inside:avoid}
+  .chart-card{margin-bottom:14px}
+  .chart-scroll{overflow:visible}
+  svg.mchart{min-width:0}
+  .figs{grid-template-columns:repeat(4,1fr)}
+  .fig .v{font-size:15pt}
+
+  /* the register itself */
+  .tablewrap{border:0;border-radius:0;overflow:visible;background:transparent;box-shadow:none}
+  table{min-width:0;width:100%;font-size:8pt}
+  thead{display:table-header-group}
+  thead th{background:var(--surface-2)!important;font-size:6.6pt;letter-spacing:.04em}
+  tr.row{break-inside:avoid}
+  tr.detail{break-inside:avoid}
+  td,th{padding:3.5px 6px;line-height:1.3}
+  .kid{font-size:8.5pt}
+  .sub,.plan-more,.pay-s,.att-g{font-size:6.8pt}
+  .chip{font-size:6.8pt;padding:1px 5px}
+
+  /* the register's columns must be pinned, or nowrap content pushes the last ones
+     off the sheet - scoped to the register itself so the detail panel's own
+     little tables keep sizing themselves */
+  .tablewrap>table{table-layout:fixed}
+  th,td{overflow-wrap:anywhere}
+  .tablewrap>table>thead>tr>th:nth-child(1),.tablewrap>table>tbody>tr.row>td:nth-child(1){width:3px}
+  .tablewrap>table>thead>tr>th:nth-child(2),.tablewrap>table>tbody>tr.row>td:nth-child(2){width:14%}
+  .tablewrap>table>thead>tr>th:nth-child(3),.tablewrap>table>tbody>tr.row>td:nth-child(3){width:15%}
+  .tablewrap>table>thead>tr>th:nth-child(4),.tablewrap>table>tbody>tr.row>td:nth-child(4){width:8%}
+  .tablewrap>table>thead>tr>th:nth-child(5),.tablewrap>table>tbody>tr.row>td:nth-child(5){width:12%}
+  .tablewrap>table>thead>tr>th:nth-child(6),.tablewrap>table>tbody>tr.row>td:nth-child(6){width:8%}
+  .tablewrap>table>thead>tr>th:nth-child(7),.tablewrap>table>tbody>tr.row>td:nth-child(7){width:9%}
+  .tablewrap>table>thead>tr>th:nth-child(8),.tablewrap>table>tbody>tr.row>td:nth-child(8){width:12%}
+  .tablewrap>table>thead>tr>th:nth-child(9),.tablewrap>table>tbody>tr.row>td:nth-child(9){width:11%}
+  .tablewrap>table>thead>tr>th:nth-child(10),.tablewrap>table>tbody>tr.row>td:nth-child(10){width:11%}
+  tr.detail>td{width:auto}
+  tr.detail table{table-layout:auto}
+  .pay-s,.att-g{white-space:normal}
+  .pay-d,.att-d{white-space:nowrap}
+  /* the source badge sits under the date rather than running into Status */
+  .pay-src{display:block;width:-moz-fit-content;width:fit-content;margin:2px 0 0;font-size:6.4pt}
+  .chip{white-space:normal;display:inline-block;line-height:1.25;padding:1.5px 6px;overflow-wrap:normal;word-break:normal}
+
+  /* a dropdown is meaningless on paper - print the chosen value as plain text */
+  .tablewrap>table>tbody>tr.row>td.fundcell{width:12%}
+  .cdc-l,.cdc-p{white-space:normal}
+  select.fund{display:none}
+  .fund-print{display:inline!important;font-size:8pt;color:var(--ink)}
+  .fund-print.unset{color:var(--ink-3)}
+  .fund-note{display:none}
+
+  footer{break-inside:avoid;margin-top:14px}
+  a[href]{text-decoration:none;color:inherit}
+}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <div class="eyebrow">{{EYEBROW}}</div>
+      <h1>Billing Register</h1>
+    </div>
+    <div class="meta">
+      <div>As of <b>{{ASOF_LONG}}</b></div>
+      <div><b id="m-enroll"></b> children attending &middot; <b id="m-rooms"></b> classrooms</div>
+      <div class="mast-btns">
+        <button class="theme-btn" id="printBtn" type="button">Print / Save PDF</button>
+        <select class="theme-btn" id="saveSel" aria-label="Save a copy of this view">
+          <option value="">Save a copy&hellip;</option>
+          <option value="html">Printable page (.html)</option>
+          <option value="csv">Spreadsheet (.csv)</option>
+        </select>
+        <button class="theme-btn" id="themeBtn" type="button">Switch theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="prnote" id="prnote" hidden>
+    <p id="prnoteMsg"></p>
+    <div class="prnote-act">
+      <button type="button" id="prSave">Save the printable page</button>
+      <button type="button" id="prClose" class="ghost">Close</button>
+    </div>
+  </div>
+
+  <section class="ledger">
+    <div class="ledger-head">
+      <h2>Money on the books &mdash; children attending since {{CUTOFF_LONG}}</h2>
+      <div class="note">Anyone with no attendance on or after {{CUTOFF_LONG}} is left out. Charges counted from the date they posted; payments when they settled.</div>
+    </div>
+    <div class="figs" id="figs"></div>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart-top">
+      <h2>Billed against received, by month</h2>
+      <div class="legend">
+        <span><i style="background:var(--s-billed)"></i>Billed</span>
+        <span><i style="background:var(--s-recv)"></i>Received</span>
+      </div>
+    </div>
+    <div class="chart-scroll"><div id="chart"></div></div>
+  </section>
+
+  <div class="alert" id="alert" hidden>
+    <p><b id="a-n"></b> children on this list have <b>no charge running</b> &mdash; every one of them is attending, so every day of care they are getting here is currently unbilled.</p>
+    <button type="button" id="a-btn" aria-pressed="false">Show these children</button>
+  </div>
+
+  <div class="eyebrow" style="margin-bottom:9px">Is every child actually on a billing plan?</div>
+  <div class="cov" id="cov"></div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search a child, family, or rate name" aria-label="Search children">
+    <select id="room" aria-label="Filter by classroom"></select>
+    <select id="freq" aria-label="Filter by billing frequency">
+      <option value="">Any frequency</option><option>Weekly</option><option>Monthly</option>
+    </select>
+    <select id="fundf" aria-label="Filter by payment method"></select>
+    <select id="pay" aria-label="Filter by autopay">
+      <option value="">Autopay: any</option><option value="on">Autopay on</option><option value="off">Autopay off</option>
+    </select>
+    <button class="clear" id="clear" type="button">Reset</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <p class="savebar" id="savebar"></p>
+
+  <div class="print-cap" id="printCap"></div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th class="na" style="width:3px"></th>
+        <th data-s="name">Child</th>
+        <th data-s="plan">Billing plan on file</th>
+        <th data-s="cdc">CDC</th>
+        <th data-s="fund">Payment method</th>
+        <th data-s="freq">Terms</th>
+        <th data-s="payamt" class="r">Amount</th>
+        <th data-s="paydate">Last payment</th>
+        <th data-s="status">Status</th>
+        <th data-s="att">Last attended</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No child matches these filters.</div>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const CFG = /*__CFG__*/;
+const DATA = /*__DATA__*/;
+const money=c=>(c<0?"−":"")+"$"+Math.abs(Math.round(c/100)).toLocaleString();
+const money2=c=>(c<0?"−":"")+"$"+(Math.abs(c)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const S=DATA.students, T=DATA.totals;
+const ST={
+ "active-plan":{l:"Active rate",cls:"ok",bar:"var(--ok)",d:"Charging on a current recurring rate"},
+ "stale":{l:"Nothing billed lately",cls:"warn",bar:"var(--warn)",d:"Billed before, but nothing in the last 45 days"},
+ "transferred-unbilled":{l:"Transferred, not billed",cls:"crit",bar:"var(--crit)",d:"Came from the "+(CFG.priorName||"prior")+" record; no charge here yet"},
+ "no-billing-set-up":{l:"No billing set up",cls:"crit",bar:"var(--crit)",d:"Enrolled with no charge on the ledger at all"},
+ "zero-rate":{l:"$0 rate",cls:"info",bar:"var(--info)",d:"Staff, GSRP-only or fully subsidised — bills at zero"}
+};
+const ORDER=["active-plan","stale","transferred-unbilled","no-billing-set-up","zero-rate"];
+
+/* ---- masthead + ledger ---- */
+document.getElementById("m-enroll").textContent=S.length;
+document.getElementById("m-rooms").textContent=DATA.classrooms.length;
+const owed=T.outstanding, credit=T.creditBal;
+document.getElementById("figs").innerHTML=[
+ {k:"Billed to date",v:money(T.billed),s:S.filter(x=>x.chargeCount>0).length+" children charged"},
+ {k:"Received",v:money(T.received),s:money(T.parentPaid)+" from families · "+money(T.adjCredits)+" subsidy &amp; credits"},
+ {k:"Families owe",v:money(owed),s:S.filter(x=>x.ledgerBal>0).length+" children carry a balance",c:"pos"},
+ {k:"Held in credit",v:money(credit),s:S.filter(x=>x.ledgerBal<0).length+" children paid ahead",c:"neg"},
+ {k:"Tuition per week",v:money(T.weeklyRate),s:T.nWeekly+" children on a weekly rate"},
+ {k:"Tuition per month",v:money(T.monthlyRate),s:T.nMonthly+" children on a monthly rate"},
+ {k:"Paid in last 30 days",v:T.paid30+" of "+S.length,s:T.neverPaid+" have never had a payment"}
+].map(f=>'<div class="fig '+(f.c||"")+'"><div class="k">'+f.k+'</div><div class="v num">'+f.v+'</div><div class="s">'+f.s+'</div></div>').join("");
+
+/* ---- chart ---- */
+(function(){
+ const d=DATA.monthly, W=1180, H=232, L=54, R=12, TP=14, B=34;
+ const iw=W-L-R, ih=H-TP-B;
+ const max=Math.max(...d.flatMap(x=>[x.billed,x.received]));
+ const step=Math.pow(10,Math.floor(Math.log10(max)));
+ const tick=Math.ceil(max/step/4)*step, top=tick*4;
+ const y=v=>TP+ih-(v/top)*ih;
+ const bw=Math.min(20,(iw/d.length-8)/2);
+ const lbl=m=>{const[a,b]=m.split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+b-1]+(b==="01"?" '"+a.slice(2):"")};
+ let g="";
+ for(let i=0;i<=4;i++){const v=tick*i;g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/>'+
+   '<text class="axis-t" x="'+(L-8)+'" y="'+(y(v)+3.5)+'" text-anchor="end">'+(v?"$"+Math.round(v/100000)+"k":"0")+'</text>';}
+ let bars="",lb="";
+ d.forEach((x,i)=>{
+  const cx=L+(i+.5)*(iw/d.length);
+  [["billed",x.billed,-1,"var(--s-billed)"],["received",x.received,1,"var(--s-recv)"]].forEach(([k,v,side,col])=>{
+   const h=Math.max(2,(v/top)*ih), bx=side<0?cx-bw-1:cx+1;
+   bars+='<rect x="'+bx+'" y="'+(TP+ih-h)+'" width="'+bw+'" height="'+h+'" rx="4" fill="'+col+'"><title>'+lbl(x.m)+" — "+k+" "+money(v)+'</title></rect>';
+  });
+  lb+='<text class="axis-t" x="'+cx+'" y="'+(H-13)+'" text-anchor="middle">'+lbl(x.m)+'</text>';
+ });
+ document.getElementById("chart").innerHTML='<svg class="mchart" viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Monthly billed and received">'+
+  g+bars+'<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+(TP+ih)+'" y2="'+(TP+ih)+'" stroke="var(--line-strong)"/>'+lb+'</svg>';
+})();
+
+/* ---- payment method: options, stored values, persistence ---- */
+const FUND=["GSRP","CDC","TriShare","Pokagon","Private pay","Pre-pay","Staff - does not qualify for subsidy","Owner Rate"];
+const fundStore={};           // studentId -> confirmed value
+let dbNS=null, dbReady=false;
+const LS="tcc-fund-v1";
+function lsRead(){try{return JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){return {}}}
+function lsWrite(){try{localStorage.setItem(LS,JSON.stringify(fundStore))}catch(e){}}
+Object.assign(fundStore,lsRead());
+function fundOf(s){return fundStore[s.studentId]!==undefined?fundStore[s.studentId]:(s.fundSuggest||"");}
+function isConfirmed(s){return fundStore[s.studentId]!==undefined;}
+function setSaveBar(msg){document.getElementById("savebar").innerHTML=msg;}
+function counts(){
+ const set=S.filter(s=>isConfirmed(s)&&fundStore[s.studentId]).length;
+ const sugg=S.filter(s=>!isConfirmed(s)&&s.fundSuggest).length;
+ const none=S.length-set-sugg;
+ return {set,sugg,none};
+}
+function refreshBar(){
+ const c=counts();
+ const where=dbReady?"Saved for everyone who opens this page.":
+   "<b>Saved on this browser only</b> — the shared store did not load, so these choices stay on this device.";
+ setSaveBar("<b>"+c.set+"</b> confirmed · <b>"+c.sugg+"</b> suggested from the ledger, not yet confirmed · <b>"+
+   c.none+"</b> still blank. "+where);
+}
+async function initDb(){
+ try{
+  const db=await claude.use("db");
+  if(!db)return refreshBar();
+  dbNS=db;
+  db.collection("funding").onSnapshot(snap=>{
+    let changed=false;
+    snap.docs.forEach(doc=>{const v=doc.data();
+      if(v&&typeof v.value==="string"&&fundStore[doc.id]!==v.value){fundStore[doc.id]=v.value;changed=true;}});
+    dbReady=true; lsWrite(); refreshBar(); if(changed)render();
+  },err=>{ dbReady=false; refreshBar(); });
+  dbReady=true; refreshBar();
+ }catch(e){ refreshBar(); }
+}
+function saveFund(id,val){
+ fundStore[id]=val; lsWrite(); refreshBar();
+ if(dbNS){ dbNS.doc("funding/"+id).set({value:val,at:Date.now()})
+   .catch(()=>{ dbReady=false; refreshBar(); }); }
+}
+
+/* ---- attending-but-unbilled banner ---- */
+let fLive=false;
+const UNBILLED=["no-billing-set-up","transferred-unbilled"];
+const liveUnbilled=S.filter(s=>UNBILLED.includes(s.status));
+if(liveUnbilled.length){
+ document.getElementById("alert").hidden=false;
+ document.getElementById("a-n").textContent=liveUnbilled.length;
+ document.getElementById("a-btn").addEventListener("click",e=>{
+  fLive=!fLive; e.target.setAttribute("aria-pressed",fLive);
+  e.target.textContent=fLive?"Showing these children":"Show these children";
+  if(fLive){fStatus="";document.querySelectorAll(".covc").forEach(o=>o.setAttribute("aria-pressed","false"));}
+  render();});
+}
+
+/* ---- coverage ---- */
+let fStatus="";
+document.getElementById("cov").innerHTML=ORDER.map(k=>{
+ const n=S.filter(x=>x.status===k).length, m=ST[k];
+ return '<button class="covc" type="button" data-k="'+k+'" aria-pressed="false" style="--bar:'+m.bar+'">'+
+  '<div class="n num">'+n+'</div><div class="l">'+m.l+'</div><div class="d">'+m.d+'</div></button>';
+}).join("");
+document.querySelectorAll(".covc").forEach(b=>b.addEventListener("click",()=>{
+ const k=b.dataset.k; fStatus=fStatus===k?"":k;
+ if(fStatus&&fLive){fLive=false;const ab=document.getElementById("a-btn");
+  if(ab){ab.setAttribute("aria-pressed","false");ab.textContent="Show these children";}}
+ document.querySelectorAll(".covc").forEach(o=>o.setAttribute("aria-pressed",o.dataset.k===fStatus));
+ render();
+}));
+
+/* ---- filters ---- */
+const q=document.getElementById("q"), room=document.getElementById("room"),
+      freq=document.getElementById("freq"), pay=document.getElementById("pay");
+room.innerHTML='<option value="">All classrooms</option>'+DATA.classrooms.map(c=>'<option>'+c.name+'</option>').join("");
+const fundf=document.getElementById("fundf");
+fundf.innerHTML='<option value="">Payment method: any</option><option value="__blank">— not set —</option>'+
+  FUND.map(f=>'<option value="'+f+'">'+f+'</option>').join("");
+fundf.addEventListener("input",render);
+[q,room,freq,pay].forEach(e=>e.addEventListener("input",render));
+document.getElementById("clear").addEventListener("click",()=>{
+ q.value="";room.value="";freq.value="";pay.value="";fundf.value="";fStatus="";fLive=false;
+ const ab=document.getElementById("a-btn");
+ if(ab){ab.setAttribute("aria-pressed","false");ab.textContent="Show these children";}
+ document.querySelectorAll(".covc").forEach(o=>o.setAttribute("aria-pressed","false"));render();});
+
+/* ---- sorting ---- */
+let sortK="name", sortD=1, lastRows=[];
+document.querySelectorAll("thead th[data-s]").forEach(th=>th.addEventListener("click",()=>{
+ const k=th.dataset.s; sortD=sortK===k?-sortD:1; sortK=k; render();}));
+
+const payCell=s=>{
+ if(!s.lastPayment)
+  return '<td class="r pay-none"><div class="pay-d">—</div></td><td class="pay-none"><div class="pay-d">Never</div></td>';
+ const stale=s.payGap>60;
+ const when=s.payGap===0?"today":s.payGap===1?"yesterday":s.payGap+" days ago";
+ const src=s.lastPaySrc==="prior"?'<span class="pay-src">'+CFG.priorName+'</span>'
+   :s.lastPaySrc==="DHS/CDC"?'<span class="pay-src dhs" title="From the 2026 DHS childcare billing workbook — pay period '+s.cdcPay.period+', EFT '+s.cdcPay.date+'. Not credited in Playground.">DHS/CDC</span>':"";
+ return '<td class="r"><div class="pay-d num">'+money2(s.lastPayAmt)+
+   '</div><div class="pay-s">'+(s.lastPayVia||"")+(s.lastPayKind==="credit"&&!/credit/i.test(s.lastPayVia||"")?" (credit)":"")+"</div></td>"+
+   '<td class="'+(stale?"pay-old":"")+'"><div class="pay-d num">'+s.lastPayment+src+
+   '</div><div class="pay-s">'+when+"</div></td>";
+};
+const cdcCell=s=>{
+ if(!s.cdc)return '<td class="cdc-na"><div class="cdc-l">N/A</div></td>';
+ const bad=s.cdc.label!=="Active";
+ return '<td class="'+(bad?"cdc-bad":"cdc-ok")+'" title="'+s.cdc.why.replace(/"/g,"&quot;")+'"><div class="cdc-l">'+
+   s.cdc.label+'</div>'+(s.cdc.period?'<div class="cdc-p">period '+s.cdc.period+"</div>":"")+"</td>";
+};
+const fundCell=s=>{
+ const v=fundOf(s), conf=isConfirmed(s);
+ const cls="fund "+(conf?"":(v?"sugg":"unset"));
+ const opts='<option value=""'+(v?"":" selected")+'>— not set —</option>'+
+   FUND.map(f=>'<option value="'+f+'"'+(f===v?" selected":"")+'>'+f+"</option>").join("");
+ const note=conf?"":(v?'<div class="fund-note s">suggested — confirm</div>':
+   (s.fundWhy?'<div class="fund-note">'+s.fundWhy+"</div>":""));
+ return '<td class="fundcell"><select class="'+cls+'" data-id="'+s.studentId+'" aria-label="Payment method for '+
+   s.name.replace(/"/g,"")+'">'+opts+'</select><span class="fund-print'+(v?"":" unset")+'">'+
+   (v||"— not set —")+"</span>"+note+"</td>";
+};
+const attCell=s=>{
+ if(!s.lastAtt)return '<td class="att-none"><div class="att-d">Never signed in</div><div class="att-g">no record since '+CFG.attFromShort+'</div></td>';
+ const g=s.attGap, cls=g>14?" att-stale":"";
+ const ago=g===0?"today":g===1?"yesterday":g+" days ago";
+ return '<td class="'+cls.trim()+'"><div class="att-d num">'+s.lastAtt+'</div><div class="att-g">'+ago+
+   (s.lastAttSrc==="prior"?' · '+CFG.priorName:"")+"</div></td>";
+};
+const planText=s=>s.plan.length?s.plan[0].item:(s.hasPrior?"— (last billed at "+CFG.priorName+")":"— none on file");
+const planAmt=s=>s.plan.length?money2(s.plan[0].unit)+" · "+s.plan[0].cadence.toLowerCase():"";
+
+function render(){
+ const term=q.value.trim().toLowerCase();
+ let rows=S.filter(s=>{
+  if(fLive&&!UNBILLED.includes(s.status))return false;
+  if(fStatus&&s.status!==fStatus)return false;
+  if(room.value&&s.classroom!==room.value)return false;
+  if(freq.value&&s.billingFrequency!==freq.value)return false;
+  if(pay.value==="on"&&!s.autopayOn)return false;
+  if(pay.value==="off"&&s.autopayOn)return false;
+  if(fundf.value){const fv=fundOf(s);
+   if(fundf.value==="__blank"){if(fv)return false;} else if(fv!==fundf.value)return false;}
+  if(term){const hay=(s.name+" "+s.familyName+" "+s.accountNumber+" "+s.classroom+" "+s.plan.map(p=>p.item).join(" ")+" "+s.billedItems.map(b=>b.item).join(" ")+" "+fundOf(s)).toLowerCase();
+   if(!hay.includes(term))return false;}
+  return true;});
+ const CDCORD=["Active","No Auth","Not Found","Not billed","Inactive","No payment","N/A"];
+ const key={name:s=>s.name.toLowerCase(),plan:s=>planText(s).toLowerCase(),freq:s=>s.billingFrequency,
+  cdc:s=>{const i=CDCORD.indexOf(s.cdc?s.cdc.label:"N/A");return i<0?CDCORD.length:i;},
+  status:s=>ORDER.indexOf(s.status),paydate:s=>s.lastPayment||"0000-00-00",payamt:s=>s.lastPayAmt===null?-1:s.lastPayAmt,att:s=>s.lastAtt||"0000-00-00",fund:s=>(fundOf(s)||"zzz")+(isConfirmed(s)?"":" ~")};
+ rows.sort((a,b)=>{const x=key[sortK](a),y=key[sortK](b);return (x<y?-1:x>y?1:0)*sortD||a.name.localeCompare(b.name);});
+ document.querySelectorAll("thead th[data-s]").forEach(th=>{
+  th.innerHTML=th.textContent.replace(/[▲▼]\s*$/,"").trim()+(th.dataset.s===sortK?' <span class="ar">'+(sortD>0?"▲":"▼")+"</span>":"");});
+ document.getElementById("count").textContent=rows.length===S.length?S.length+" children":rows.length+" of "+S.length+" children";
+ lastRows=rows; setPrintCap(rows,term);
+ document.getElementById("empty").hidden=rows.length>0;
+ document.getElementById("tb").innerHTML=rows.map((s,i)=>{
+  const m=ST[s.status];
+  return '<tr class="row" data-i="'+S.indexOf(s)+'" tabindex="0">'+
+   '<td class="stripe" style="--bar:'+m.bar+'"></td>'+
+   '<td><div class="kid">'+s.name+'</div><div class="sub">'+s.classroom+" · "+s.familyName+" · #"+s.accountNumber+"</div></td>"+
+   '<td><div class="plan-main">'+planText(s)+'</div><div class="plan-more num">'+planAmt(s)+
+     (s.plan.length>1?'<span class="tag">+'+(s.plan.length-1)+" more</span>":"")+"</div></td>"+
+   cdcCell(s)+
+   fundCell(s)+
+   '<td><div class="plan-main">'+s.billingFrequency+'</div><div class="plan-more">'+
+     (s.autopayOn?(s.autopayAmount==="Full balance"?"Autopay · balance":"Autopay · "+s.autopayAmount):"No autopay")+"</div></td>"+
+   payCell(s)+
+   '<td><span class="chip '+m.cls+'">'+m.l+"</span></td>"+
+   attCell(s)+"</tr>";
+ }).join("");
+ document.querySelectorAll("select.fund").forEach(sel=>{
+  sel.addEventListener("click",e=>e.stopPropagation());
+  sel.addEventListener("keydown",e=>e.stopPropagation());
+  sel.addEventListener("change",e=>{
+   e.stopPropagation();
+   saveFund(sel.dataset.id,sel.value);
+   sel.className="fund saved"; sel.classList.remove("sugg","unset");
+   const tw=sel.parentElement.querySelector(".fund-print");
+   if(tw){tw.textContent=sel.value||"\u2014 not set \u2014"; tw.classList.toggle("unset",!sel.value);}
+   const n=sel.parentElement.querySelector(".fund-note"); if(n)n.remove();
+   setTimeout(()=>sel.classList.remove("saved"),1100);
+  });});
+ document.querySelectorAll("tr.row").forEach(tr=>{
+  tr.addEventListener("click",()=>toggle(tr));
+  tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle(tr);}});});
+}
+
+function toggle(tr){
+ const nx=tr.nextElementSibling;
+ if(nx&&nx.classList.contains("detail")){nx.remove();tr.classList.remove("open");return;}
+ document.querySelectorAll("tr.detail").forEach(d=>d.remove());
+ document.querySelectorAll("tr.row.open").forEach(r=>r.classList.remove("open"));
+ tr.classList.add("open");
+ const s=S[+tr.dataset.i];
+ const d=document.createElement("tr");
+ d.className="detail";
+ d.innerHTML='<td colspan="10">'+detail(s)+"</td>";
+ tr.after(d);
+}
+
+function detail(s){
+ let h='<div class="dwrap">';
+ /* plan */
+ h+='<div class="dsec"><h4>Billing instructions on file</h4>';
+ if(s.plan.length){
+  h+='<table class="mini"><thead><tr><th>Rate</th><th class="r">Amount</th><th class="r">Every</th><th class="r">Next</th></tr></thead><tbody>'+
+   s.plan.map(p=>'<tr><td>'+p.item+(p.discount?'<div class="plan-more">less '+money2(p.discount)+" discount</div>":"")+
+    '</td><td class="r num">'+money2(p.unit)+'</td><td class="r">'+p.cadence+
+    '</td><td class="r num">'+(p.nextDue||"—")+"</td></tr>").join("")+"</tbody></table>";
+  if(s.weeklyRate||s.monthlyRate){
+   const bits=[];
+   if(s.weeklyRate)bits.push(money2(s.weeklyRate)+" a week");
+   if(s.monthlyRate)bits.push(money2(s.monthlyRate)+" a month");
+   h+='<div class="plan-more num" style="margin-top:7px">'+bits.join(" + ")+" at these rates"+
+     (s.weeklyRate&&s.monthlyRate?" <span style='color:var(--ink-3)'>(\u2248 "+money2(s.weeklyEquiv)+" a week combined)</span>":"")+"</div>";
+  }
+ } else h+='<div class="plan-more">No recurring rate is attached to this child right now.</div>';
+ h+='<dl class="dl" style="margin-top:11px">'+
+  "<dt>Payment method</dt><dd>"+(fundOf(s)||"not set")+(isConfirmed(s)?"":(s.fundSuggest?" (suggested)":""))+"</dd>"+
+  "<dt>CDC standing</dt><dd"+(s.cdc&&s.cdc.label!=="Active"?" style='color:var(--crit);font-weight:600'":"")+">"+
+   (s.cdc?s.cdc.label:"N/A — not a CDC family")+"</dd>"+
+  (s.cdc?"<dt class='wide'>In the DHS workbook</dt><dd class='wide'>"+s.cdc.why+"</dd>":"")+
+  (s.fundWhy?"<dt>Read from</dt><dd>"+s.fundWhy+"</dd>":"")+
+  (s.fundAlso&&s.fundAlso.length?"<dt>Also seen</dt><dd>"+s.fundAlso.join(", ")+"</dd>":"")+
+  "<dt>Billing cycle</dt><dd>"+s.billingFrequency+"</dd>"+
+  "<dt>Autopay</dt><dd>"+(s.autopayOn?s.autopayAmount:"Off")+"</dd>"+
+  "<dt>Family account</dt><dd>#"+s.accountNumber+(s.familySize>1?" · "+s.familySize+" children":"")+"</dd>"+
+  "<dt>Date of birth</dt><dd class='num'>"+(s.dob||"—")+"</dd>"+
+  "<dt>First day here</dt><dd class='num'>"+(s.firstDay?new Date(s.firstDay).toISOString().slice(0,10):"—")+"</dd>"+
+  "<dt>Last attended</dt><dd class='num'>"+(s.lastAtt?s.lastAtt+(s.attGap>14?" ("+s.attGap+"d)":""):"never signed in")+"</dd></dl></div>";
+ /* billed */
+ h+='<div class="dsec"><h4>What was actually billed</h4>';
+ if(s.billedItems.length){
+  h+='<table class="mini"><thead><tr><th>Charge line</th><th class="r">Times</th><th class="r">Total</th></tr></thead><tbody>'+
+   s.billedItems.map(b=>'<tr><td>'+b.item+'</td><td class="r num">'+b.n+'</td><td class="r num">'+money2(b.total)+"</td></tr>").join("")+
+   '<tr><td><b>Total billed</b></td><td class="r num">'+s.chargeCount+'</td><td class="r num"><b>'+money2(s.billed)+"</b></td></tr></tbody></table>"+
+   '<dl class="dl" style="margin-top:9px"><dt>First charge</dt><dd class="num">'+(s.firstCharge||"—")+
+   '</dd><dt>Most recent</dt><dd class="num">'+(s.lastChargeDate||"—")+"</dd>"+
+   (s.billedDisc?'<dt>Discounts applied</dt><dd class="num">−'+money2(s.billedDisc)+"</dd>":"")+"</dl>";
+ } else h+='<div class="plan-more">No charge has ever posted for this child at this center.</div>';
+ h+="</div>";
+ /* received */
+ h+='<div class="dsec"><h4>What was actually received</h4>';
+ const meth=Object.entries(s.methods).sort((a,b)=>b[1]-a[1]);
+ if(s.received||s.failedAmt||s.pendingAmt||s.priorPay||s.cdcPay){
+  h+='<dl class="dl">'+
+   (s.received||s.failedAmt||s.pendingAmt?"<dt>Paid by the family</dt><dd class='num'>"+money2(s.parentPaid)+"</dd>":"<dt>Received here</dt><dd class='num'>$0.00</dd>")+
+   (s.adjCredits?"<dt>Subsidy &amp; credits</dt><dd class='num'>"+money2(s.adjCredits)+"</dd>":"")+
+   (s.received?"<dt><b>Total received</b></dt><dd class='num'><b>"+money2(s.received)+"</b></dd>":"")+
+   (s.pendingAmt?"<dt>Pending</dt><dd class='num'>"+money2(s.pendingAmt)+"</dd>":"")+
+   (s.failedAmt?"<dt style='color:var(--crit)'>Failed attempts</dt><dd class='num' style='color:var(--crit)'>"+s.failedCount+" · "+money2(s.failedAmt)+"</dd>":"")+
+   "<dt>Last payment</dt><dd class='num'>"+(s.lastPayment?s.lastPayment+" · "+money2(s.lastPayAmt):"never")+
+   (s.lastPaySrc==="prior"?" ("+CFG.priorName+")":s.lastPaySrc==="DHS/CDC"?" (DHS/CDC)":"")+"</dd>"+
+   (s.lastPayVia?"<dt>Taken by</dt><dd>"+s.lastPayVia+(s.lastPayKind==="credit"?" — a credit, not a family payment":"")+"</dd>":"")+
+   (s.herePay?"<dt>Last here</dt><dd class='num'>"+s.herePay.date+" · "+money2(s.herePay.amt)+"</dd>":"")+
+   (s.priorPay?"<dt>Last at "+CFG.priorName+"</dt><dd class='num'>"+s.priorPay.date+" · "+money2(s.priorPay.amt)+"</dd>":"")+
+   (s.cdcPay?"<dt class='wide'>Last CDC tracked in the DHS workbook</dt><dd class='wide'><span class='num'>"+s.cdcPay.date+" · "+money2(s.cdcPay.amt)+
+     "</span> <span style='color:var(--ink-3)'>— pay period "+s.cdcPay.period+", "+s.cdcPay.center+" tab</span>"+
+     (/^no/i.test(s.cdcPay.applied)?"<br><span style='color:var(--crit);font-weight:600'>Not applied to the account.</span>":"")+"</dd>":"")+
+   (meth.length?"<dt>Method</dt><dd>"+meth.map(([k,v])=>k+" "+money(v)).join("<br>")+"</dd>":"")+
+   "</dl>";
+  if(s.creditNotes.length)h+='<div class="plan-more" style="margin-top:8px">Credits noted: '+s.creditNotes.join("; ")+"</div>";
+ } else h+='<div class="plan-more">Nothing has been received for this child at either center.</div>';
+ h+="</div>";
+ /* callouts */
+ if(s.cdcPay&&/^no/i.test(s.cdcPay.applied))h+='<div class="callout warn"><b>CDC paid, not credited.</b> The DHS billing workbook records <span class="num">'+
+   money2(s.cdcPay.amt)+'</span> received for pay period '+s.cdcPay.period+' (EFT '+s.cdcPay.date+'), marked <b>not applied to the account</b>. '+
+   'No matching credit appears in Playground, so this child\u2019s balance here is overstated by at least that amount.</div>';
+ if(s.hasPrior)h+='<div class="callout info"><b>Prior '+CFG.priorName+' record.</b> Before the merge this child was billed under the separate '+CFG.priorName+' record: <span class="num">'+
+   money2(s.priorBilled)+"</span> billed, <span class='num'>"+money2(s.priorReceived)+"</span> received, leaving <span class='num'>"+
+   money2(s.priorBilled-s.priorReceived)+"</span>"+(s.priorBilled-s.priorReceived>0?" still owed there":" in credit there")+
+   ". Those figures sit in the old school record and are not part of this center’s totals."+
+   (s.priorItems.length?" Rates there: "+s.priorItems.slice(0,4).join("; ")+".":"")+"</div>";
+ if(s.status==="no-billing-set-up")h+='<div class="callout crit"><b>Nothing to bill against.</b> '+s.name+
+   " is enrolled in "+s.classroom+" but has no charge line on the ledger and no prior record — no rate has been attached to this child.</div>";
+ if(s.status==="transferred-unbilled")h+='<div class="callout crit"><b>Transferred but not yet billed here.</b> '+s.name+
+   " has a "+CFG.priorName+" billing history but no charge has posted under the "+CFG.centerShort+" record. The recurring rate still needs to be set up at this center.</div>";
+ if(!s.lastAtt)h+='<div class="callout"><b>No attendance on record.</b> '+s.name+
+   ' has never been signed in since '+CFG.attFromLong+', yet the child is still marked enrolled in '+s.classroom+'.</div>';
+ else if(s.attGap<=7&&(s.status==="no-billing-set-up"||s.status==="transferred-unbilled"))
+   h+='<div class="callout crit"><b>Attending but not billed.</b> '+s.name+' was last signed in on <span class="num">'+
+   s.lastAtt+'</span> — '+(s.attGap===0?"today":s.attGap+" days ago")+" — and there is no charge running for this child. Every day of care here is currently unbilled.</div>";
+ if(s.status==="stale")h+='<div class="callout"><b>Billing has stopped.</b> The last charge posted <span class="num">'+s.lastChargeDate+
+   "</span> and nothing is scheduled. If "+s.name+" is still attending, the rate needs to be re-attached.</div>";
+ if(s.reconDiff!==null&&Math.abs(s.reconDiff)>100)h+='<div class="callout"><b>Worth opening in Playground.</b> Billed minus received comes to <span class="num">'+
+   money2(s.ledgerBal)+'</span>, but Playground’s aging report shows <span class="num">'+money2(s.pgBal)+
+   "</span> — a difference of <span class='num'>"+money2(Math.abs(s.reconDiff))+
+   "</span>, usually a charge that has posted ahead of its due date or a payment applied across siblings.</div>";
+ return h+"</div>";
+}
+
+/* print / save as PDF - the caption records what the on-screen filters were showing */
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SORTL={name:"child",plan:"billing plan",fund:"payment method",freq:"terms",
+ payamt:"amount",paydate:"last payment",status:"status",att:"last attended"};
+function setPrintCap(rows,term){
+ const f=[];
+ if(fLive)f.push("children with no charge running");
+ if(fStatus&&ST[fStatus])f.push(ST[fStatus].l.toLowerCase());
+ if(room.value)f.push("classroom "+esc(room.value));
+ if(freq.value)f.push(esc(freq.value)+" billing");
+ if(fundf.value)f.push("payment method "+(fundf.value==="__blank"?"not set":esc(fundf.value)));
+ if(pay.value)f.push(pay.value==="on"?"autopay on":"autopay off");
+ if(term)f.push("search \u201c"+esc(term)+"\u201d");
+ document.getElementById("printCap").innerHTML=
+  "<b>"+rows.length+(rows.length===1?" child":" children")+"</b>"+
+  (rows.length===S.length?" \u2014 the whole register":" of "+S.length)+
+  (f.length?" \u00b7 filtered to "+f.join(", "):"")+
+  " \u00b7 sorted by "+(SORTL[sortK]||sortK)+(sortD>0?", ascending":", descending")+
+  " \u00b7 "+CFG.center+", data as of "+CFG.asOfLong+".";
+}
+/* A published artifact runs inside a sandboxed frame, and some viewers block
+   window.print() outright - the click then does nothing at all. So try print,
+   watch for beforeprint to confirm it really opened, and fall back. */
+let printOpened=false;
+addEventListener("beforeprint",()=>{printOpened=true;});
+
+/* a standalone snapshot of exactly what is on screen, styles and all */
+function currentViewDoc(){
+ document.querySelectorAll("select.fund").forEach(sel=>{
+  Array.prototype.forEach.call(sel.options,o=>{
+   if(o.selected)o.setAttribute("selected","selected"); else o.removeAttribute("selected");});
+  const tw=sel.parentElement.querySelector(".fund-print");
+  if(tw){tw.textContent=sel.value||"\u2014 not set \u2014"; tw.classList.toggle("unset",!sel.value);}});
+ const c=document.documentElement.cloneNode(true);
+ c.querySelectorAll("script,.mast-btns,.controls,#prnote,#empty").forEach(n=>n.remove());
+ const cap=c.querySelector("#printCap"); if(cap)cap.setAttribute("style","display:block");
+ return '<!doctype html>\n<html lang="en" data-theme="light">'+c.innerHTML+"</html>";
+}
+
+function openPrintWindow(){
+ let w=null;
+ try{ w=window.open("","_blank"); }catch(e){ w=null; }
+ if(!w||!w.document)return false;
+ try{
+  w.document.open(); w.document.write(currentViewDoc()); w.document.close();
+  const go=()=>{try{w.focus();w.print();}catch(e){}};
+  w.addEventListener?w.addEventListener("load",go):null;
+  setTimeout(go,700);
+  return true;
+ }catch(e){ return false; }
+}
+
+function showPrintNote(msg){
+ document.getElementById("prnoteMsg").innerHTML=msg;
+ const n=document.getElementById("prnote"); n.hidden=false;
+ n.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+
+document.getElementById("printBtn").addEventListener("click",()=>{
+ printOpened=false;
+ try{ window.print(); }catch(e){}
+ setTimeout(()=>{
+  if(printOpened)return;                       /* the dialog really opened */
+  if(openPrintWindow())return;                 /* printed from a new tab instead */
+  showPrintNote("This viewer will not let the page open a print dialog. Save the printable page instead \u2014 "+
+   "it opens in your browser exactly as it looks here, and <kbd>Ctrl</kbd>+<kbd>P</kbd> "+
+   "(<kbd>\u2318</kbd>+<kbd>P</kbd> on a Mac) will print it or save it as a PDF. "+
+   "Opening this register in its own browser tab also makes the button above work.");
+ },500);
+});
+document.getElementById("prClose").addEventListener("click",()=>{document.getElementById("prnote").hidden=true;});
+document.getElementById("prSave").addEventListener("click",()=>saveCopy("html"));
+
+/* ---- save a copy: needs the downloads capability, which the viewer confirms ---- */
+const STAMP=CFG.asOf;
+function csvCell(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function currentCsv(){
+ const head=["Child","Classroom","Family","Account","Billing plan on file","Plan amount",
+  "CDC standing","CDC pay period","CDC note",
+  "Payment method","Payment method confirmed","Billing cycle","Autopay","Last payment amount",
+  "Last payment date","Last payment via","Last payment source","Status","Last attended"];
+ const lines=[head.map(csvCell).join(",")];
+ lastRows.forEach(s=>{
+  lines.push([s.name,s.classroom,s.familyName,"#"+s.accountNumber,
+   s.plan.length?s.plan.map(pl=>pl.item).join("; "):"none on file",
+   s.plan.length?s.plan.map(pl=>(pl.unit/100).toFixed(2)+" "+pl.cadence).join("; "):"",
+   s.cdc?s.cdc.label:"N/A", s.cdc&&s.cdc.period?s.cdc.period:"", s.cdc?s.cdc.why:"",
+   fundOf(s)||"",isConfirmed(s)?"confirmed":(fundOf(s)?"suggested":""),
+   s.billingFrequency,s.autopayOn?("on · "+s.autopayAmount):"off",
+   s.lastPayAmt==null?"":(s.lastPayAmt/100).toFixed(2),
+   s.lastPayment||"",s.lastPayVia||"",s.lastPaySrc||"",ST[s.status].l,s.lastAtt||""
+  ].map(csvCell).join(","));});
+ return lines.join("\r\n");
+}
+async function saveCopy(kind){
+ const isCsv=kind==="csv";
+ const data=isCsv?currentCsv():currentViewDoc();
+ const name="Billing Register "+STAMP+(isCsv?".csv":".html");
+ let dl=null;
+ try{ dl=await claude.use("downloads"); }catch(e){}
+ if(!dl){
+  showPrintNote("Saving a file is not available in this viewer. Open this register in its own "+
+   "browser tab and use <kbd>Ctrl</kbd>+<kbd>P</kbd> (<kbd>\u2318</kbd>+<kbd>P</kbd> on a Mac) instead.");
+  return;
+ }
+ try{
+  await dl.save({filename:name,data});
+  showPrintNote(isCsv?("Saved <b>"+name+"</b>. Open it in Excel or Google Sheets."):
+   ("Saved <b>"+name+"</b>. Open it in your browser and press <kbd>Ctrl</kbd>+<kbd>P</kbd> "+
+    "(<kbd>\u2318</kbd>+<kbd>P</kbd> on a Mac) \u2014 choose <b>Save as PDF</b> as the destination."));
+ }catch(err){
+  const code=err&&err.code;
+  if(code==="declined")return;
+  showPrintNote(code==="rate_limited"?"A save prompt is already open \u2014 answer that one first.":
+   "That file could not be saved here ("+(code||"unknown")+").");
+ }
+}
+document.getElementById("saveSel").addEventListener("change",e=>{
+ const v=e.target.value; e.target.selectedIndex=0;
+ if(v)saveCopy(v);
+});
+
+/* footer - assembled from CFG so each centre states its own sources */
+(function(){
+ const n=[];
+ n.push("<div><b>Source.</b> Playground billing ledger for "+CFG.center+", read "+CFG.asOfLong+
+   ". Every figure is a sum of real charge and payment rows, not an estimate.</div>");
+ if(CFG.priorName)n.push("<div><b>Prior record.</b> Some of these children were billed under the separate "+CFG.priorName+
+   " record before the two merged into one location. That history is shown inside each child\u2019s detail and is <em>not</em> added into this centre\u2019s totals.</div>");
+ n.push("<div><b>Last payment.</b> The most recent settled money on the child\u2019s ledger, with the amount and how it arrived."+
+   (CFG.priorName?" Children billed under the old "+CFG.priorName+" record are covered too, tagged <b>"+CFG.priorName+"</b>.":"")+
+   " A payment tracked in the DHS billing workbook but not yet credited in Playground is tagged <b>DHS/CDC</b>."+
+   " Subsidy and adjustment credits count and are marked \u201c(credit)\u201d; failed and pending attempts do not.</div>");
+ if(CFG.dhsPeriod)n.push("<div><b>CDC.</b> Read from the "+CFG.dhsTab+" tab of the "+CFG.dhsBook+", at pay period <b>"+CFG.dhsPeriod+
+   "</b> \u2014 the most recent one whose EFT date ("+CFG.dhsEft+") has actually arrived. <b>Active</b> means a payment is logged for that period."+
+   " Anything else is a CDC family with no current payment, and is shown in red. <b>N/A</b> is a family the workbook does not bill.</div>");
+ n.push("<div><b>Payment method.</b> Pre-filled only where the evidence says so \u2014 a live CDC payment, a GSRP or Tri-Share rate name, a charge tagged to a subsidy agency,"+
+   " an \u201cEarly Pay\u201d line (read as Pre-pay), or the Staff Free Rate. A dashed italic box is a suggestion no one has confirmed yet; pick a value to confirm it."+
+   " Choices save for everyone who opens this page.</div>");
+ n.push("<div><b>Who is on this list.</b> Only children signed in on or after <b>"+CFG.cutoffLong+"</b>."+
+   (CFG.excluded?" "+CFG.excluded+" enrolled children fall outside that cut-off and are not shown;":"")+
+   " every figure on this page counts only the children who are.</div>");
+ if(CFG.reconOf)n.push("<div><b>Reconciliation.</b> Billed minus received matches Playground\u2019s own aging balance for "+
+   CFG.reconOf+" of the "+DATA.students.length+" children shown. Where it differs the child\u2019s detail says so \u2014 those are the accounts worth opening in Playground.</div>");
+ document.getElementById("foot").innerHTML=n.join("");
+})();
+
+/* theme */
+const btn=document.getElementById("themeBtn");
+btn.addEventListener("click",()=>{
+ const cur=document.documentElement.getAttribute("data-theme");
+ const dark=cur?cur==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+ document.documentElement.setAttribute("data-theme",dark?"light":"dark");
+ try{localStorage.setItem("tcc-theme",dark?"light":"dark")}catch(e){}
+});
+try{const t=localStorage.getItem("tcc-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}
+
+render();
+refreshBar();
+initDb();
+</script>

@@ -1,0 +1,20 @@
+{
+  "id": "niles",
+  "schoolId": "THE_CHILDRENS_CENTER__NILES",
+  "center": "The Children's Center – Niles",
+  "centerShort": "Niles",
+  "eyebrow": "The Children's Center · Niles",
+  "title": "Niles Billing Register",
+  "artifactUrl": null,
+  "favicon": "📗",
+  "priorSchoolId": null,
+  "priorName": null,
+  "dhsTabs": ["Niles"],
+  "dhsBook": "2026 Childcare DHS Billing Instructions",
+  "dhsFileId": "1G81yoajO56n1pMLsfLn8oT_vs_xmjlzpBVFZxG2k01k",
+  "cutoff": "2026-08-31",
+  "attendanceFrom": "2026-03-01",
+  "excludeNames": "^(test student|strong beginnings|planning|office)",
+  "gsrpRooms": [],
+  "gsrpWindow": { "start": "08:30", "end": "15:30", "toleranceMinutes": 10 }
+}
