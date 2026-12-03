@@ -14,6 +14,10 @@ const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
 const app = express();
 const PORT = process.env.PORT || 3000;
 const ACCESS_PIN = process.env.ACCESS_PIN || 'tcc2026';
+// Extra PINs that open the same admin view (comma-separated), e.g. ACCESS_PINS=1234,5678 in Render.
+// Kept in Render's environment, never in this public repo.
+const ACCESS_PINS = [ACCESS_PIN, ...String(process.env.ACCESS_PINS || '').split(',').map(p => p.trim()).filter(Boolean)];
+const isAccessPin = pin => typeof pin === 'string' && ACCESS_PINS.includes(pin.trim());
 
 // ── DATABASE ──────────────────────────────────────────────
 const pool = new Pool({
@@ -201,13 +205,13 @@ async function initDB() {
 // ── AUTH MIDDLEWARE ────────────────────────────────────────
 function authCheck(req, res, next) {
   const pin = req.headers['x-access-pin'] || req.query.pin;
-  if (pin === ACCESS_PIN) return next();
+  if (isAccessPin(pin)) return next();
   res.status(401).json({ error: 'Invalid PIN' });
 }
 
 // ── PUBLIC: PIN check ─────────────────────────────────────
 app.post('/api/auth', (req, res) => {
-  if (req.body.pin === ACCESS_PIN) return res.json({ ok: true });
+  if (isAccessPin(req.body.pin)) return res.json({ ok: true });
   res.status(401).json({ error: 'Invalid PIN' });
 });
 
